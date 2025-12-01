@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Minha IA - Google Gemini</title>
+<title>Minha IA - Gemini Oficial 2025</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
@@ -73,10 +73,10 @@ button{
 <body>
 <div class="container">
 
-<h2>🔮 Minha IA com Google Gemini</h2>
+<h2>🔮 Minha IA com Google Gemini (Atualizado 2025)</h2>
 
-<label class="label">🔥 Coloque sua API Key do Google:</label>
-<input type="text" id="apiKey" placeholder="Digite sua API KEY aqui">
+<label class="label">🔥 API Key do Google (Aistudio):</label>
+<input type="text" id="apiKey" placeholder="Digite sua API KEY">
 
 <label class="label">⚙️ Prompt da IA:</label>
 <textarea id="systemPrompt" rows="3" placeholder="Ex: Você é uma IA educada..."></textarea>
@@ -95,7 +95,6 @@ async function enviarMensagem(){
   const key = document.getElementById("apiKey").value.trim();
   const prompt = document.getElementById("systemPrompt").value.trim();
   const msg = document.getElementById("userMsg").value.trim();
-  const chat = document.getElementById("chat");
 
   if(!key) return alert("Coloque sua API KEY antes!");
   if(!msg) return;
@@ -104,28 +103,33 @@ async function enviarMensagem(){
   document.getElementById("userMsg").value = "";
 
   try {
-    const body = {
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: prompt + "\n\nUsuário: " + msg }]
-        }
-      ]
-    };
 
     const req = await fetch(
-      "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash-latest:generateContent?key=" + key,
+      "https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=" + key,
       {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          contents:[
+            {
+              role:"user",
+              parts:[
+                {
+                  text: prompt + "\n\nUsuário: " + msg
+                }
+              ]
+            }
+          ]
+        })
       }
     );
 
     const res = await req.json();
+    console.log(res);
 
     const resposta =
       res?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      res?.candidates?.[0]?.output ||
       "Erro na IA";
 
     addMensagemIA(resposta);
@@ -136,7 +140,6 @@ async function enviarMensagem(){
   }
 }
 
-// Adiciona mensagem do usuário
 function addMensagem(txt){
   const chat = document.getElementById("chat");
   const div = document.createElement("div");
@@ -146,7 +149,6 @@ function addMensagem(txt){
   chat.scrollTop = chat.scrollHeight;
 }
 
-// Adiciona mensagem da IA + botão copiar
 function addMensagemIA(text){
   const chat = document.getElementById("chat");
   const div = document.createElement("div");
@@ -159,7 +161,7 @@ function addMensagemIA(text){
   btn.onclick = () => {
     navigator.clipboard.writeText(text);
     btn.innerText = "Copiado!";
-    setTimeout(()=>btn.innerText="Copiar", 1500);
+    setTimeout(() => btn.innerText = "Copiar", 1500);
   };
 
   div.appendChild(btn);
